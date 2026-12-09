@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:cowrywise_team4/app/config.dart';
+import 'package:cowrywise_team4/features/auth/auth_providers.dart';
 import 'package:cowrywise_team4/features/check_in/models/check_in.dart';
 import 'package:cowrywise_team4/features/goal/models/goal.dart';
 import 'package:cowrywise_team4/features/partner/models/partner.dart';
 import 'package:cowrywise_team4/features/today/models/task.dart';
+import 'package:cowrywise_team4/shared/data/api_accountability_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 abstract interface class AccountabilityRepository {
@@ -34,13 +36,10 @@ final accountabilityRepositoryProvider = Provider<AccountabilityRepository>((
     return repo;
   }
 
-  // Rebuild when a different user signs in (or out), so every provider
-  // that depends on the repository refetches instead of showing stale data.
   ref.watch(authControllerProvider.select((s) => s.value?.userId));
   return ApiAccountabilityRepository(ref.watch(apiClientProvider));
 });
 
-/// Fake backend seeded with the data from the Figma mockups.
 class InMemoryAccountabilityRepository implements AccountabilityRepository {
   InMemoryAccountabilityRepository({
     this.latency = const Duration(milliseconds: 300),
@@ -63,7 +62,7 @@ class InMemoryAccountabilityRepository implements AccountabilityRepository {
     Task(id: 't4', title: 'Make flashcards for Module 1', done: true),
     Task(id: 't5', title: 'Watch Module 2 lectures', done: true),
     Task(id: 't6', title: 'Finish Module 2 reading'),
-    Task(id: 't7', title: 'Practise 10 exam questions'),
+    Task(id: 't7', title: 'Practice 10 exam questions'),
     Task(id: 't8', title: 'Review weak topics'),
   ];
 

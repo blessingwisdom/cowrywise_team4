@@ -1,5 +1,5 @@
 import 'package:cowrywise_team4/app/config.dart';
-import 'package:cowrywise_team4/features/auth/login_providers.dart';
+import 'package:cowrywise_team4/features/auth/auth_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
