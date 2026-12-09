@@ -1,3 +1,5 @@
+import 'package:cowrywise_team4/app/config.dart';
+import 'package:cowrywise_team4/features/auth/login_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,27 +70,30 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     final deadline = _deadline;
     if (!fieldsValid || deadline == null) return;
 
-    await ref
-        .read(goalProvider.notifier)
-        .buildPlan(
-          Goal(
-            title: _titleController.text.trim(),
-            deadline: deadline,
-            hoursPerWeek: int.parse(_hoursController.text),
-          ),
-        );
-    if (!mounted) return;
-
-    if (ref.read(goalProvider).hasError) {
-      showSnack(context, "Couldn't build your plan. Please try again.");
+    try {
+      await ref
+          .read(goalProvider.notifier)
+          .buildPlan(
+            Goal(
+              title: _titleController.text.trim(),
+              deadline: deadline,
+              hoursPerWeek: int.parse(_hoursController.text),
+            ),
+          );
+    } catch (e) {
+      if (!mounted) {
+        showSnack(context, errorMessage(e, "Couldn't build your plan."));
+      }
       return;
     }
-    context.go(AppRoutes.today);
+
+    if (mounted) context.go(AppRoutes.today);
   }
 
   @override
   Widget build(BuildContext context) {
     final isBusy = ref.watch(goalProvider).isLoading;
+    final isFakeBackend = ref.watch(useFakeBackendProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return Form(
@@ -104,6 +109,15 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
               : const Text('Build my plan'),
         ),
         children: [
+          if (!isFakeBackend)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () =>
+                    ref.read(authControllerProvider.notifier).logout(),
+                child: const Text('Log out'),
+              ),
+            ),
           Text('What do you want to get done?', style: textTheme.headlineSmall),
           const SizedBox(height: 20),
           TextFormField(

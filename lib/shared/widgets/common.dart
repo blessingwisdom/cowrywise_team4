@@ -1,3 +1,4 @@
+import 'package:cowrywise_team4/shared/data/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cowrywise_team4/app/theme.dart';
 
@@ -98,6 +99,15 @@ class ErrorRetry extends StatelessWidget {
       ),
     );
   }
+}
+
+String errorMessage(Object error, String fallback) {
+  if (error is ApiException) {
+    return error.statusCode == null
+        ? error.message
+        : '$fallback ${error.message}';
+  }
+  return '$fallback Please try again.';
 }
 
 void showSnack(BuildContext context, String message) {
