@@ -1,4 +1,7 @@
+import 'package:cowrywise_team4/app/router.dart';
+import 'package:cowrywise_team4/features/partner/invite_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cowrywise_team4/features/partner/partner_provider.dart';
 import 'package:cowrywise_team4/shared/data/accountabilty_repository.dart';
@@ -43,8 +46,10 @@ class _PartnerContent extends ConsumerWidget {
           .read(accountabilityRepositoryProvider)
           .sendEncouragement(message.trim());
       if (context.mounted) showSnack(context, 'Sent to ${partner.name}!');
-    } catch (_) {
-      if (context.mounted) showSnack(context, "Couldn't send. Try again.");
+    } catch (e) {
+      if (context.mounted) {
+        showSnack(context, errorMessage(e, "Couldn't send your message."));
+      }
     }
   }
 
@@ -63,9 +68,7 @@ class _PartnerContent extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            // TODO: privacy settings screen (what you share with your partner).
-            onPressed: () =>
-                showSnack(context, 'Privacy settings are coming soon.'),
+            onPressed: () => context.push(AppRoutes.partnerPrivacy),
             child: const Text('Privacy settings'),
           ),
         ],
@@ -178,6 +181,7 @@ class _EncouragementDialogState extends State<_EncouragementDialog> {
         autofocus: true,
         maxLines: 3,
         minLines: 1,
+        maxLength: 280,
       ),
       actions: [
         TextButton(
@@ -193,17 +197,50 @@ class _EncouragementDialogState extends State<_EncouragementDialog> {
   }
 }
 
-class _NoPartner extends StatelessWidget {
+class _NoPartner extends ConsumerWidget {
   const _NoPartner();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
     return PageBody(
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            onPressed: () => context.push(AppRoutes.partnerInvite),
+            child: const Text('Invite a partner'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => enterInviteCode(context, ref),
+            child: const Text('I have an invite code'),
+          ),
+        ],
+      ),
       children: [
-        Text('Your partner', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        // TODO: invite flow.
-        const Text('You have no accountability partner yet.'),
+        Text('Your partner', style: textTheme.headlineSmall),
+        const SizedBox(height: 16),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('No partner yet', style: textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Sharing your progress with someone makes it easier to follow '
+                'through. Invite a friend to keep you on '
+                'track, or join theirs with an invite code.',
+                style: textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => context.push(AppRoutes.partnerPrivacy),
+          child: const Text('What does a partner see?'),
+        ),
       ],
     );
   }
