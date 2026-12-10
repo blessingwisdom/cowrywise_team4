@@ -1,5 +1,8 @@
 import 'package:cowrywise_team4/features/auth/auth_providers.dart';
 import 'package:cowrywise_team4/features/auth/login_page.dart';
+import 'package:cowrywise_team4/features/auth/splash_page.dart';
+import 'package:cowrywise_team4/features/partner/invite_page.dart';
+import 'package:cowrywise_team4/features/partner/privacy_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cowrywise_team4/app/app_shell.dart';
@@ -16,6 +19,8 @@ abstract final class AppRoutes {
   static const today = '/today';
   static const checkIn = '/check-in';
   static const partner = '/partner';
+  static const partnerInvite = '/partner/invite';
+  static const partnerPrivacy = '/partner/privacy';
 }
 
 String? _authRedirect(AsyncValue<Object?> auth, String location) {
@@ -42,8 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        builder: (context, state) => const SplashPage(),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -81,6 +85,24 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.partner,
                 builder: (context, state) => const PartnerPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.partner,
+                builder: (context, state) => const PartnerPage(),
+                routes: [
+                  GoRoute(
+                    path: 'invite',
+                    builder: (context, state) => const InvitePage(),
+                  ),
+                  GoRoute(
+                    path: 'privacy',
+                    builder: (context, state) => const PrivacyPage(),
+                  ),
+                ],
               ),
             ],
           ),

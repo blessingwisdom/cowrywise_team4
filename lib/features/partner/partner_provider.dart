@@ -14,3 +14,6 @@ final partnerSummaryProvider = FutureProvider<PartnerSummary>(
 final latestCheerProvider = StreamProvider<Cheer?>(
   (ref) => ref.watch(accountabilityRepositoryProvider).watchLatestCheer(),
 );
+final invitesProvider = FutureProvider.autoDispose<List<PartnerInvite>>(
+  (ref) => ref.watch(accountabilityRepositoryProvider).fetchInvites(),
+);

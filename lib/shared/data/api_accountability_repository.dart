@@ -22,7 +22,6 @@ class ApiAccountabilityRepository implements AccountabilityRepository {
     this._api, {
     this.cheerPollInterval = const Duration(seconds: 60),
   });
-
   final ApiClient _api;
 
   /// How often to check for new nudges (the API has no push/stream).
@@ -96,7 +95,6 @@ class ApiAccountabilityRepository implements AccountabilityRepository {
   }
 
   // -------------------------------------------------------------- check-in
-
   @override
   Future<void> submitCheckIn(CheckIn checkIn) async {
     await _api.post(
@@ -114,13 +112,11 @@ class ApiAccountabilityRepository implements AccountabilityRepository {
 
   @override
   Future<List<Task>> planNextWeek() {
-    // The reflection above already carried unfinished tasks over on the
-    // server; just reload what's scheduled now.
+    // The reflection above already carried unfinished tasks over on the server; just reload what's scheduled now.
     return fetchWeeklyTasks();
   }
 
   // --------------------------------------------------------------- partner
-
   Future<List<_Json>> _sharedGoals() async =>
       _list(await _api.get('/partners/shared-goals'));
 
@@ -201,6 +197,46 @@ class ApiAccountabilityRepository implements AccountabilityRepository {
       },
     );
   }
+
+  ///------------invites
+  @override
+  Future<List<PartnerInvite>> fetchInvites() async {
+    final invites = _list(await _api.get('/partners/invites'))
+        .map(_inviteFromJson)
+        .toList();
+    invites.sort((a, b) => b.expiresAt.compareTo(a.expiresAt));
+    return invites;
+  }
+
+  @override
+  Future<PartnerInvite> createInvite({
+    String? goalId,
+    int expiresInDays = 7, // API allows 1–30
+  }) async {
+    final json = await _api.post(
+      '/partners/invite',
+      body: {'goal_id': ?goalId, 'expires_in_days': expiresInDays},
+    );
+    return _inviteFromJson(json as _Json);
+  }
+
+  @override
+  Future<void> acceptInvite(String token) async {
+    await _api.post('/partners/accept', body: {'token': token});
+  }
+
+  ///-----------mapping
+  static PartnerInvite _inviteFromJson(_Json j) => PartnerInvite(
+    id: j['id'] as String,
+    token: j['token'] as String,
+    inviteUrl: j['invite_url'] as String,
+    status: j['status'] as String,
+    expiresAt: DateTime.parse(j['expires_at'] as String),
+    sharesAllGoals: j['goal_id'] == null,
+    acceptedAt: j['accepted_at'] == null
+        ? null
+        : DateTime.parse(j['accepted_at'] as String),
+  );
 
   static List<_Json> _list(Object? json) =>
       (json as List? ?? const []).cast<_Json>().toList();
