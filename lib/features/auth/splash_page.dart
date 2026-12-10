@@ -1,4 +1,3 @@
-import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shown while the saved session loads from secure storage. The router
@@ -13,7 +12,7 @@ class SplashPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset('assets/images/logo.svg', height: 40),
+            Image.asset('assets/images/app_icon.png', height: 100),
             SizedBox(height: 32),
             SizedBox.square(
               dimension: 24,
