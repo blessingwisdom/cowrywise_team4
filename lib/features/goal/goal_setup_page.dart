@@ -1,4 +1,3 @@
-import 'package:cowrywise_team4/app/config.dart';
 import 'package:cowrywise_team4/features/auth/auth_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +27,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   @override
   void initState() {
     super.initState();
+    // Prefill once the existing goal (if any) has loaded.
     ref.listenManual(goalProvider, (_, next) {
       final goal = next.value;
       if (_prefilled || goal == null) return;
@@ -81,19 +81,17 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
             ),
           );
     } catch (e) {
-      if (!mounted) {
+      if (mounted) {
         showSnack(context, errorMessage(e, "Couldn't build your plan."));
       }
       return;
     }
-
     if (mounted) context.go(AppRoutes.today);
   }
 
   @override
   Widget build(BuildContext context) {
     final isBusy = ref.watch(goalProvider).isLoading;
-    final isFakeBackend = ref.watch(useFakeBackendProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return Form(
@@ -109,15 +107,14 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
               : const Text('Build my plan'),
         ),
         children: [
-          if (!isFakeBackend)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () =>
-                    ref.read(authControllerProvider.notifier).logout(),
-                child: const Text('Log out'),
-              ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).logout(),
+              child: const Text('Log out'),
             ),
+          ),
           Text('What do you want to get done?', style: textTheme.headlineSmall),
           const SizedBox(height: 20),
           TextFormField(
@@ -151,7 +148,8 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
                   validator: (v) {
                     final hours = int.tryParse(v ?? '');
                     if (hours == null || hours < 1) return 'At least 1';
-                    if (hours > 80) return 'Max 80';
+                    // Backend caps the budget at 4200 minutes.
+                    if (hours > 70) return 'Max 70';
                     return null;
                   },
                 ),

@@ -2,6 +2,7 @@ import 'package:cowrywise_team4/app/theme.dart';
 import 'package:cowrywise_team4/features/auth/auth_providers.dart';
 import 'package:cowrywise_team4/shared/widgets/common.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _AuthMode { logIn, signUp }
@@ -244,20 +245,9 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(AppRadii.control),
-          ),
-          child: const Icon(Icons.check_rounded, color: Colors.white),
-        ),
-        const SizedBox(width: 10),
-        Text('Done', style: Theme.of(context).textTheme.titleLarge),
-      ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SvgPicture.asset('assets/images/logo.svg', height: 40),
     );
   }
 }
